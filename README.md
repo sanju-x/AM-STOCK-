@@ -27,24 +27,29 @@ On the **Data** page, **⟳ Refresh from Google Drive** does three things:
 
 The site also checks Drive by itself when it opens and every 30 minutes. The first refresh on a computer downloads the Python engine (about 30 MB) and takes 1–2 minutes. After that a refresh takes about 30–60 seconds.
 
-Each report must be shared in Drive as **Anyone with the link → Viewer**. The other way is to set the secret `GOOGLE_SERVICE_ACCOUNT` in Cloudflare and share the reports with the service account's email, as on the PDI site.
+### Where the reports come from
 
-### A report gets a new link (for example each month's DMS / IDMS opening stock)
+The site reads your reports folder in Google Drive: https://drive.google.com/drive/folders/1Kkm1ezevWiP_76q5e7vkMp-GjXj9x9lp
 
-In Cloudflare go to Pages → **Settings → Variables and Secrets**, add the variable below with the new Drive link as its value, then deploy again.
+For each report it takes the **newest file whose name matches**. So "Today All_26.xlsx" wins over "Today All.xlsx", and "DMS OPENING STOCK DEC…" wins over the NOV file. Each day, drop the new files into the folder; the old ones can stay.
 
-| Report | Variable |
-|---|---|
-| Pending bookings | `FILE_BOOKING` |
-| Sales invoices | `FILE_INVOICE` |
-| Current stock | `FILE_STOCK` |
-| Today All (Dis, Ind, Plan, Non Oms) | `FILE_TODAY_ALL` |
-| DMS opening stock | `FILE_DMS_OPEN` |
-| IDMS opening stock | `FILE_IDMS_OPEN` |
-| IBND | `FILE_IBND` |
-| WS & retail target | `FILE_TARGET` |
-| Incentive sale | `FILE_INCENTIVE` |
-| TVP status | `FILE_TVP_STATUS` |
-| TVP stock | `FILE_TVP_STOCK` |
+| Report | Name it looks for | Variable to force one file |
+|---|---|---|
+| Pending bookings | contains "Pending booking" | `FILE_BOOKING` |
+| Sales invoices | contains "sales invoice" | `FILE_INVOICE` |
+| Current stock | starts "stock_report" | `FILE_STOCK` |
+| Today All (Dis, Ind, Plan, Non Oms) | starts "Today All" | `FILE_TODAY_ALL` |
+| DMS opening stock | starts "DMS OPENING" | `FILE_DMS_OPEN` |
+| IDMS opening stock | starts "IDMS OPENING" | `FILE_IDMS_OPEN` |
+| IBND | starts "ibnd_report" | `FILE_IBND` |
+| WS & retail target | contains "TARGET" | `FILE_TARGET` |
+| Incentive sale | contains "INCENTIVE" | `FILE_INCENTIVE` |
+| TVP status | starts "TVP STATUS" / "TVP_STATUS" | `FILE_TVP_STATUS` |
+| TVP stock | starts "TVP STOCK" / "TVP_STOCK" | `FILE_TVP_STOCK` |
 
-The target file needs that month's sheets added, for example `DEC 2026 NEXA` and `DEC 2026 ARENA`.
+- **Sharing:** share the **folder** as **Anyone with the link → Viewer**. The other way is to set the secret `GOOGLE_SERVICE_ACCOUNT` in Cloudflare and share the folder with the service account's email (the same key as the PDI site works).
+- **If the folder can't be read:** the site falls back to the last known file of each report.
+- **To force a particular file:** in Cloudflare go to Pages → **Settings → Variables and Secrets**, set the variable to the file's Drive link, then deploy again. Use `DRIVE_FOLDER_ID` to point at a different folder.
+- **Out-of-date reports:** when a report is behind the month (no dispatches this month in Today All, last month's opening stock, no target sheet for the month, or a daily report not updated for over 4 days), a red box at the top of every page says which one.
+
+The target file needs each month's two sheets, for example `DEC 2026 NEXA` and `DEC 2026 ARENA`.

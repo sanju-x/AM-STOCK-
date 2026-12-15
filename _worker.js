@@ -7,25 +7,29 @@
 //  B) SERVICE ACCOUNT (optional, keeps files private): set the secret GOOGLE_SERVICE_ACCOUNT
 //     (the whole JSON key) and share the reports with the service account's email as Viewer.
 //
-// A report's file changed (new link)? Set a variable in Cloudflare Pages → Settings → Variables and Secrets,
-// e.g. FILE_DMS_OPEN = the new Drive link (or ID), then create a new deployment. Names are listed in FILES below.
+// REPORTS FOLDER: the worker looks in the Drive folder (DRIVE_FOLDER_ID, default below) and takes the NEWEST file
+// whose name matches each report (e.g. "Today All_26.xlsx" over "Today All.xlsx", "DMS OPENING STOCK DEC..." over NOV).
+// The folder must be shared "Anyone with the link → Viewer" (or with the service account).
+// If the folder can't be read, the fixed files below are used. To force one file, set its variable
+// (e.g. FILE_DMS_OPEN = the Drive link) in Cloudflare Pages → Settings → Variables and Secrets, then redeploy.
 //
 // Routes:
 //   GET /api/drive?list=1        → the reports and their Drive IDs (+ modified time with a service account)
 //   GET /api/drive?f=stock.xlsx  → the file's bytes (Google Sheets are exported as .xlsx)
 
-const FILES = {   // key: [variable name, default Drive ID, name]
-  "booking.xlsx":    ["FILE_BOOKING",    "15SO5FZPftIyli2Pqp_mbw-1AFxkU9Oue", "Pending_booking_report.xlsx"],
-  "invoice.xlsx":    ["FILE_INVOICE",    "1XiV2v1G_3vKDjzhQsO44rkTluV_H1zOU", "sales_invoice_report.xlsx"],
-  "stock.xlsx":      ["FILE_STOCK",      "1zNqp-9UlA2THEuOGXVtfTFnlPSdvmXQ9", "stock_report.xlsx"],
-  "today_all.xlsx":  ["FILE_TODAY_ALL",  "170bRxKvFeTRrqhn-u01-iliCEiEVbGWI", "Today All.xlsx"],
-  "dms_open.xlsx":   ["FILE_DMS_OPEN",   "1-LMfCfQ_1I8mMpJf-1z-AyYJNfbd5EIN", "DMS opening stock"],
-  "idms_open.xlsx":  ["FILE_IDMS_OPEN",  "1g0EsUKSPfrOyffIEIX7kdYUm0WL0Ky6Y", "IDMS opening stock"],
-  "ibnd.xlsx":       ["FILE_IBND",       "1WAC-ubcYUNUkj4SiJiWShcmizdUCBU89", "ibnd_report.xlsx"],
-  "target.xlsx":     ["FILE_TARGET",     "1iuFaMapBkrmTjJwnmjjVyoPilqJuEUvR", "TARGET WHOLESALE & RETAIL.xlsx"],
-  "incentive.xlsx":  ["FILE_INCENTIVE",  "193cEvTmMYNQY2RGt3fmEHs1bmiEwn_oP", "INCENTIVE SALE.xlsx"],
-  "tvp_status.xlsx": ["FILE_TVP_STATUS", "1WdcuNpT8ffeAu8nExIPOalQLqbnSuhUj", "TVP STATUS.xlsx"],
-  "tvp_stock.xlsx":  ["FILE_TVP_STOCK",  "1uCgNIgzJiupIcxbobs9GsVe4HUnMnqbj", "TVP STOCK.xlsx"],
+const DEFAULT_FOLDER = "1Kkm1ezevWiP_76q5e7vkMp-GjXj9x9lp";
+const FILES = {   // key: [variable name, fallback Drive ID, name, name pattern used to find the newest file in the folder]
+  "booking.xlsx":    ["FILE_BOOKING",    "15SO5FZPftIyli2Pqp_mbw-1AFxkU9Oue", "Pending_booking_report.xlsx", /pending[\s_-]*booking/i],
+  "invoice.xlsx":    ["FILE_INVOICE",    "1XiV2v1G_3vKDjzhQsO44rkTluV_H1zOU", "sales_invoice_report.xlsx",   /sales[\s_-]*invoice/i],
+  "stock.xlsx":      ["FILE_STOCK",      "1XXJ1bPtRRlRU7esOl8kcacOrWJiEQFJ3", "stock_report.xlsx",           /^stock[\s_-]*report/i],
+  "today_all.xlsx":  ["FILE_TODAY_ALL",  "1Klsd5Irc98ndlq2oseFD0HSIZACBc_wZ", "Today All.xlsx",              /^today[\s_-]*all/i],
+  "dms_open.xlsx":   ["FILE_DMS_OPEN",   "1-LMfCfQ_1I8mMpJf-1z-AyYJNfbd5EIN", "DMS opening stock",           /^dms[\s_-]*opening/i],
+  "idms_open.xlsx":  ["FILE_IDMS_OPEN",  "1g0EsUKSPfrOyffIEIX7kdYUm0WL0Ky6Y", "IDMS opening stock",          /^idms[\s_-]*opening/i],
+  "ibnd.xlsx":       ["FILE_IBND",       "1OrBMRd-6AkT5J90LvMruBUzF1DaG8Z_o", "ibnd_report.xlsx",            /^ibnd[\s_-]*report/i],
+  "target.xlsx":     ["FILE_TARGET",     "1iuFaMapBkrmTjJwnmjjVyoPilqJuEUvR", "TARGET WHOLESALE & RETAIL.xlsx", /target/i],
+  "incentive.xlsx":  ["FILE_INCENTIVE",  "193cEvTmMYNQY2RGt3fmEHs1bmiEwn_oP", "INCENTIVE SALE.xlsx",         /incentive/i],
+  "tvp_status.xlsx": ["FILE_TVP_STATUS", "1wkUjkv1M2zVxGfSfDnsVnUdo1z_hpx9y", "TVP STATUS.xlsx",             /^tvp[\s_-]*status/i],
+  "tvp_stock.xlsx":  ["FILE_TVP_STOCK",  "1E4YPkj9TObSAqHiBvtETcjJ2Oqlo4m2g", "TVP STOCK.xlsx",              /^tvp[\s_-]*stock/i],
 };
 const SHEET_MIME = "application/vnd.google-apps.spreadsheet";
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -46,14 +50,64 @@ function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
 const idFrom = (v) => { const m = String(v || "").match(/\/d\/([A-Za-z0-9_-]{20,})|[?&]id=([A-Za-z0-9_-]{20,})|^([A-Za-z0-9_-]{20,})$/); return m ? (m[1] || m[2] || m[3]) : ""; };
-const files = (env) => Object.entries(FILES).map(([key, [v, id, name]]) => ({ key, id: idFrom(env[v]) || id, name, variable: v }));
+
+// ---- find the newest file of each report in the folder ----
+let folderCache = { at: 0, folder: "", list: null };
+const isExcel = (n, mime) => !/^~\$/.test(n) && (/\.xlsx?$/i.test(n) || mime === SHEET_MIME);
+const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function parseShown(txt) {   // dates as Drive's folder view shows them: "10:34 AM" (today), "Dec 15", "11/26/25"
+  const t = String(txt || "").trim(), now = new Date(Date.now() + 5.5 * 3600e3);
+  if (/^\d{1,2}:\d{2}\s*[AP]M$/i.test(t)) return Date.now();   // shown as a time = changed today
+  let m = t.match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/);
+  if (m) { const mo = MONTHS.indexOf(m[1].toLowerCase()); let y = now.getUTCFullYear(); if (mo > now.getUTCMonth()) y--; return Date.UTC(y, mo, +m[2]); }
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return Date.UTC(y, +m[1] - 1, +m[2]); }
+  const d = Date.parse(t); return isNaN(d) ? 0 : d;
+}
+async function listFolder(env) {
+  const folder = idFrom(env.DRIVE_FOLDER_ID) || DEFAULT_FOLDER;
+  if (folderCache.list && folderCache.folder === folder && Date.now() - folderCache.at < 60e3) return folderCache.list;
+  let list = [];
+  if (env.GOOGLE_SERVICE_ACCOUNT) {
+    const token = await accessToken(env);
+    const q = encodeURIComponent(`'${folder}' in parents and trashed = false`);
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name,mimeType,modifiedTime)&supportsAllDrives=true&includeItemsFromAllDrives=true`, { headers: { Authorization: "Bearer " + token } });
+    if (r.ok) list = ((await r.json()).files || []).map(f => ({ id: f.id, name: f.name, mime: f.mimeType, t: Date.parse(f.modifiedTime) || 0, modifiedTime: f.modifiedTime }));
+  } else {
+    // public folder: Drive's embeddable folder page lists every file with its id, name and date
+    const r = await fetch(`https://drive.google.com/embeddedfolderview?id=${folder}#list`, { redirect: "follow" });
+    if (r.ok) {
+      const html = await r.text();
+      html.split('class="flip-entry"').slice(1).forEach((chunk, i) => {
+        const id = (chunk.match(/id="entry-([A-Za-z0-9_-]{20,})"/) || chunk.match(/\/d\/([A-Za-z0-9_-]{20,})/) || [])[1];
+        const name = ((chunk.match(/class="flip-entry-title">([^<]*)</) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+        const shown = (chunk.match(/class="flip-entry-last-modified"><div>([^<]*)</) || [])[1] || "";
+        if (id && name) list.push({ id, name, t: parseShown(shown), order: i, shown });
+      });
+    }
+  }
+  folderCache = { at: Date.now(), folder, list };
+  return list;
+}
+async function files(env) {
+  let list = [];
+  try { list = await listFolder(env); } catch (e) { list = []; }
+  return Object.entries(FILES).map(([key, [v, id, name, rx]]) => {
+    const forced = idFrom(env[v]);
+    if (forced) return { key, id: forced, name, variable: v, from: "variable" };
+    const hits = list.filter(f => rx.test(f.name) && isExcel(f.name, f.mime)).sort((a, b) => (b.t - a.t) || (a.order - b.order) || b.name.localeCompare(a.name, undefined, { numeric: true }));
+    if (hits.length) { const h = hits[0], mt = h.modifiedTime || (h.t ? new Date(h.t).toISOString() : ""); return { key, id: h.id, name: h.name, variable: v, from: "folder", ...(mt ? { modifiedTime: mt } : {}) }; }
+    return { key, id, name, variable: v, from: "fixed" };
+  });
+}
 
 async function drive(url, env, ctx) {
-  const all = files(env), sa = !!env.GOOGLE_SERVICE_ACCOUNT;
+  const all = await files(env), sa = !!env.GOOGLE_SERVICE_ACCOUNT;
   if (url.searchParams.get("list")) {
-    if (!sa) return json({ mode: "public", files: all });
+    if (!sa) return json({ mode: "public", folder: idFrom(env.DRIVE_FOLDER_ID) || DEFAULT_FOLDER, files: all });
     const token = await accessToken(env);
     const out = await Promise.all(all.map(async f => {
+      if (f.modifiedTime) return f;
       const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?fields=name,modifiedTime,mimeType&supportsAllDrives=true`, { headers: { Authorization: "Bearer " + token } });
       return r.ok ? { ...f, ...(await r.json()) } : { ...f, error: r.status };
     }));
