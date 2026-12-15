@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stock &amp; Trend Analysis · Nov 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0a0f1f; --panel:#111830; --panel2:#16213a; --line:#24314f; --line2:#2d3c5f;
@@ -229,6 +229,164 @@ tr.lv0.click:hover td{background:#26407c} tr.lv1.click:hover td{background:#1b52
 tr.chs td{background:#24345e!important;color:#fff}
 .lvlg{display:inline-flex;gap:12px;font-size:11.5px;color:var(--mut);align-items:center}
 .lvlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* ================= Glass theme (Nexus-style) ================= */
+:root{
+  --tx:#f5f5f7; --mut:#a1a1aa; --dim:#71717a;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.14);
+  --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.10); --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.11);
+  --blue:#0a84ff; --green:#30d158; --amber:#ff9f0a; --orange:#ff6a3d; --red:#ff453a; --violet:#bf5af2; --yellow:#ffd60a;
+  --gbg:rgba(48,209,88,.15); --abg:rgba(255,159,10,.16); --rbg:rgba(255,69,58,.16); --bbg:rgba(10,132,255,.16);
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif;
+  --mono:var(--sans); --head:var(--sans);
+  --solid:#1d1b24;  /* opaque glass colour for sticky table parts */
+}
+html{background:#120d14}
+body{font:14px/1.5 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:
+    radial-gradient(900px 700px at -5% -10%, rgba(120,30,52,.55), transparent 65%),
+    radial-gradient(900px 800px at 105% 25%, rgba(24,62,110,.55), transparent 62%),
+    radial-gradient(700px 600px at 55% 110%, rgba(60,30,80,.35), transparent 65%),
+    linear-gradient(135deg,#1a0c12 0%,#15131b 45%,#0e1827 100%);
+  background-attachment:fixed}
+td,.kpi .v,.lc .v,.tile .v,.big,.vb .c,.brow .nv,.mono{font-variant-numeric:tabular-nums}
+td:first-child,.sub,.tag,.chip,#tbd td,#tcolg td,#tds td{font-family:var(--sans)}
+
+/* sidebar */
+.side{position:fixed;left:16px;top:16px;bottom:16px;width:252px;z-index:40;display:flex;flex-direction:column;padding:18px 14px;
+  background:linear-gradient(180deg,rgba(78,84,98,.55),rgba(52,58,72,.50));border:1px solid rgba(255,255,255,.12);border-radius:32px;
+  backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.sbrand{display:flex;align-items:center;gap:12px;padding:4px 6px 20px}
+.av{flex:0 0 46px;height:46px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font:700 16px var(--sans);color:#fff;letter-spacing:.02em;box-shadow:0 6px 18px rgba(10,132,255,.35)}
+.sbrand b{display:block;font:700 19px/1.15 var(--sans);letter-spacing:-.02em}
+.sbrand b span{color:var(--blue)}
+.sbrand small{display:block;color:#c7c7cc;font-size:13px;margin-top:2px}
+.side .nav{display:flex;flex-direction:column;gap:4px;background:none;border:0;padding:0;margin:0;overflow-y:auto}
+.side .nav a{display:flex;align-items:center;gap:13px;padding:11px 14px;border-radius:18px;color:#d1d1d6;font:600 15px var(--sans);letter-spacing:-.01em;text-decoration:none;transition:background .2s,color .2s}
+.side .nav a svg{flex:0 0 21px;width:21px;height:21px;opacity:.9}
+.side .nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.side .nav a.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.side .nav a kbd{margin-left:auto;font:500 11px var(--sans);color:var(--dim);background:rgba(255,255,255,.06);border-radius:6px;padding:1px 6px}
+.side .nav a.on kbd{color:#d1d1d6}
+.sfoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:14px 6px 2px;display:flex;align-items:center;gap:12px}
+.sfoot .av{flex-basis:40px;height:40px;font-size:14px;position:relative}
+.sfoot .av::after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid #3e4452}
+.sfoot b{display:block;font-size:14px} .sfoot small{color:#c7c7cc;font-size:12.5px}
+
+/* main frame */
+.wrap{max-width:none;margin:16px 16px 16px 288px;padding:26px 34px 60px;min-height:calc(100vh - 32px);
+  background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);border-radius:40px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.top{position:sticky;top:0;z-index:20;background:none;border:0;margin:-26px -34px 18px;padding:22px 34px 16px;gap:18px;
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-radius:40px 40px 0 0;
+  background:linear-gradient(180deg,rgba(24,18,28,.72),rgba(24,18,28,.35))}
+.pico{flex:0 0 64px;height:64px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--blue)}
+.pico svg{width:28px;height:28px}
+.brand{font:800 38px/1.05 var(--sans);letter-spacing:-.035em;text-transform:none}
+.brand small{font:400 16px var(--sans);color:#aeaeb2;margin-top:6px;letter-spacing:-.01em}
+.asof{color:#aeaeb2}
+.gbar{padding:10px 0 0}
+
+/* glass surfaces */
+.panel{background:var(--panel);border:1px solid var(--line2);border-radius:30px;padding:22px 24px;margin-bottom:20px;
+  backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06)}
+.ph{margin-bottom:16px}
+.ph h2{font:700 21px var(--sans);letter-spacing:-.02em;text-transform:none}
+.ph .n{border:0;background:rgba(255,255,255,.1);border-radius:50%;width:26px;height:26px;font:600 12px var(--sans);color:#d1d1d6}
+.ph p{color:var(--mut);font-size:13.5px}
+.kpis{gap:14px;margin-bottom:20px}
+.kpi{background:var(--glass);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:24px;padding:16px 20px;position:relative;
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.kpi::before{content:'';position:absolute;left:20px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.kpi.g::before{background:var(--green);box-shadow:0 0 10px var(--green)} .kpi.a::before{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.kpi.r::before{background:var(--red);box-shadow:0 0 10px var(--red)} .kpi.v2::before{background:var(--violet);box-shadow:0 0 10px var(--violet)}
+.kpi .l{font:500 13.5px var(--sans);letter-spacing:-.005em;text-transform:none;color:#c7c7cc;padding-left:16px}
+.kpi .v{font:700 34px var(--sans);letter-spacing:-.03em;margin-top:6px}
+.kpi .s{color:var(--mut);font-size:12.5px}
+.in,.lc,.tile,.dstrip{background:var(--glass);border:1px solid var(--line);border-radius:20px}
+.in{padding:12px 14px} .in div{color:#d1d1d6}
+.in .ic{border-radius:12px}
+.lc{padding:14px 16px} .lc .l{font:500 13px var(--sans);text-transform:none;letter-spacing:0;color:#c7c7cc} .lc .v{font:700 28px var(--sans);letter-spacing:-.03em}
+.tile{border-left:3px solid;border-radius:18px;padding:8px 16px} .tile .v{font:700 24px var(--sans)}
+.tile.on{background:var(--glass2);box-shadow:0 0 0 1.5px var(--blue)}
+.dstrip{border-style:dashed}
+.big{font:800 40px var(--sans);letter-spacing:-.03em}
+.method code{background:rgba(255,255,255,.08);color:#e5e5ea;border-radius:6px}
+
+/* controls */
+select,input[type=search]{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:8px 12px;color:var(--tx)}
+select option{background:#1d1b24;color:var(--tx)}
+select:focus,input:focus{outline:2px solid rgba(10,132,255,.6);outline-offset:1px}
+.btn{background:rgba(255,255,255,.09);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2)}
+.btn.pri,#drvR{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 20px rgba(10,132,255,.35)}
+.btn.pri:hover,#drvR:hover{background:#2b95ff}
+.seg{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;border-radius:999px;padding:6px 14px;color:#c7c7cc}
+.seg button.on{background:rgba(255,255,255,.18);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+input[type=range]{accent-color:var(--blue)}
+
+/* tables */
+.tw{border:1px solid var(--line);border-radius:22px;background:rgba(0,0,0,.12)}
+th{background:var(--solid);color:#aeaeb2;font:600 11px var(--sans);letter-spacing:.02em;border-bottom:1px solid var(--line2);padding:11px 9px}
+th.hl{background:#3a3214;color:#ffe58a}
+th.opt{background:#17263f;color:#9fcbff}
+td{border-bottom:1px solid rgba(255,255,255,.05);font:500 13px var(--sans);padding:8px 9px}
+tr.lv0 td{background:rgba(10,132,255,.10)}
+tr.lv0 td:first-child{box-shadow:inset 4px 0 0 var(--blue)}
+tr.lv0.open td{background:rgba(10,132,255,.20);border-top:1px solid rgba(10,132,255,.45)}
+tr.lv1 td{background:rgba(48,209,88,.07)}
+tr.lv1 td:first-child{box-shadow:inset 4px 0 0 var(--green);color:#c9f5d6}
+tr.lv1.open td{background:rgba(48,209,88,.14)}
+tr.lv2 td{background:rgba(191,90,242,.07)}
+tr.lv2 td:first-child{box-shadow:inset 4px 0 0 var(--violet);color:#ead4fb}
+tr.lv0.click:hover td{background:rgba(10,132,255,.26)} tr.lv1.click:hover td{background:rgba(48,209,88,.2)} tr.lv2.click:hover td,tr.lv2:hover td{background:rgba(191,90,242,.18)}
+tr.click:hover td{background:rgba(255,255,255,.07)}
+tr.chs td{background:#262d44!important}
+tr.tot td{background:#2a2836}
+tr.tot td.hl{background:#3a3418!important}
+td.hl{background:rgba(255,214,10,.08)!important;color:#ffe58a}
+td.opt{background:rgba(10,132,255,.06)}
+td.num-click:hover{background:rgba(10,132,255,.25)!important}
+td.sel{background:rgba(10,132,255,.4)!important;box-shadow:inset 0 0 0 1px var(--blue)}
+.pill{border-radius:999px;padding:2px 9px}
+.pg{color:#5fe08a} .pa{color:#ffc15a} .pr{color:#ff8a80} .pb{color:#7fbcff}
+.tag,.chip{border-radius:999px;padding:3px 9px}
+
+/* bars & charts */
+.brow .tr{background:rgba(255,255,255,.07);border-radius:999px}
+.vb i{background:linear-gradient(180deg,#3d9bff,var(--blue));border-radius:8px 8px 3px 3px}
+.vb:hover i,.vb.on i{background:#64b0ff}
+
+/* overlays */
+.tip,.colmenu,#badge,.modal .box{background:rgba(32,30,40,.92);border:1px solid var(--line2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tip{border-radius:14px} .colmenu{border-radius:20px;padding:12px 14px} #badge{border-radius:999px}
+.modal{background:rgba(8,6,12,.6);backdrop-filter:blur(6px)}
+.modal .box{border-radius:28px;overflow:hidden}
+.modal .hd{border-bottom:1px solid var(--line)} .modal .hd h3{font:700 20px var(--sans);letter-spacing:-.02em}
+.toast{background:var(--blue);border-radius:999px;padding:10px 20px;box-shadow:0 8px 24px rgba(10,132,255,.4)}
+.warn{border-radius:20px}
+#loader{background:radial-gradient(900px 700px at 0% 0%,rgba(120,30,52,.6),transparent 65%),radial-gradient(900px 800px at 100% 30%,rgba(24,62,110,.6),transparent 62%),#15121a}
+#loader.quick{background:rgba(18,14,22,.8);backdrop-filter:blur(8px)}
+#loader .lt{font:600 15px var(--sans);letter-spacing:.2em}
+::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* fixes */
+.kpi,.kpi.g,.kpi.a,.kpi.r,.kpi.v2{border-left:1px solid var(--line)}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.side{width:264px} .wrap{margin-left:300px} .side .nav a{font-size:14.5px}
+/* small screens: the sidebar becomes a bar on top */
+@media (max-width:980px){
+  .side{position:sticky;top:0;left:0;right:0;bottom:auto;width:auto;border-radius:0 0 24px 24px;flex-direction:row;align-items:center;padding:10px 12px;gap:10px}
+  .sbrand{padding:0} .sbrand div:not(.av){display:none} .sfoot{display:none}
+  .side .nav{flex-direction:row;overflow-x:auto} .side .nav a{padding:8px 12px;font-size:13px;white-space:nowrap} .side .nav a kbd{display:none}
+  .wrap{margin:12px;padding:16px 14px 50px;border-radius:28px}
+  .top{margin:-16px -14px 14px;padding:14px;border-radius:28px 28px 0 0;position:static}
+  .pico{display:none} .brand{font-size:26px}
+  .wrap{margin-left:12px} .side{width:auto}
+  .fl select,.fl input{max-width:100%;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -276,18 +434,23 @@ tr.chs td{background:#24345e!important;color:#fff}
   <div class="bar"><i></i></div>
 </div>
 
+<aside class="side">
+  <div class="sbrand"><div class="av">AM</div><div><b>AM Motors<span>.</span></b><small>Stock &amp; Trend</small></div></div>
+  <nav class="nav">
+      <a href="#forecast" data-p="forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M15 7h4v4"/><path d="M3 21h18"/></svg><span>Forecast &amp; Insights</span><kbd>1</kbd></a>
+      <a href="#planning" data-p="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Model · Variant · Colour</span><kbd>2</kbd></a>
+      <a href="#stock" data-p="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.2A2 2 0 0 1 8.4 9.3h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="18" r=".6"/><circle cx="16.5" cy="18" r=".6"/></svg><span>Stock</span><kbd>3</kbd></a>
+      <a href="#ibnd" data-p="ibnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>IBND</span><kbd>4</kbd></a>
+      <a href="#targets" data-p="targets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg><span>WS &amp; Retail Target</span><kbd>5</kbd></a>
+      <a href="#bookings" data-p="bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg><span>Pending Bookings</span><kbd>6</kbd></a>
+      <a href="#data" data-p="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Data</span><kbd>7</kbd></a>
+    </nav>
+  <div class="sfoot"><div class="av">AM</div><div><b>Calicut · Malappuram</b><small>Maruti Suzuki dealer</small></div></div>
+</aside>
 <div class="wrap">
   <div class="top">
-    <div class="brand">STOCK &amp; TREND ANALYSIS<small>Arena · Nexa · Commercial — as of <span id="asof"></span></small></div>
-    <nav class="nav">
-      <a href="#forecast" data-p="forecast">Forecast &amp; Insights<kbd>1</kbd></a>
-      <a href="#planning" data-p="planning">Model · Variant · Colour<kbd>2</kbd></a>
-      <a href="#stock" data-p="stock">Stock<kbd>3</kbd></a>
-      <a href="#ibnd" data-p="ibnd">IBND<kbd>4</kbd></a>
-      <a href="#targets" data-p="targets">WS &amp; Retail Target<kbd>5</kbd></a>
-      <a href="#bookings" data-p="bookings">Pending Bookings<kbd>6</kbd></a>
-      <a href="#data" data-p="data">Data<kbd>7</kbd></a>
-    </nav>
+    <div class="pico" id="pico"></div>
+    <div class="brand"><span id="ptitle">Forecast &amp; Insights</span><small>Arena · Nexa · Commercial — as of <span id="asof"></span></small></div>
     <div class="gbar" id="gbar">
       <label class="asof">Model <select id="gM"></select></label>
       <label class="asof">Location <select id="gL"><option value="">All locations</option><option>Calicut</option><option>Malappuram</option><option>Transfer</option><option>Not set</option></select></label>
@@ -613,7 +776,7 @@ function renderP1(){
   // MoM bars
   const mons = [...(SD.aug?[['Aug',A.s[0]]]:[]),['Sep',A.s[1]],['Oct',A.s[2]],['Nov (proj.)',A.novF],['Dec (fcst)',A.decF]];
   const mx = Math.max(...mons.map(m=>m[1]));
-  $('mom').innerHTML = mons.map((m,i)=>`<div class="brow"><span class="nm">${m[0]}</span><span class="tr"><i style="width:${m[1]/mx*100}%;background:${i>=3?'repeating-linear-gradient(45deg,#4f8cff,#4f8cff 6px,#3a6fd6 6px,#3a6fd6 12px)':'#4f8cff'}"></i></span><span class="nv">${fmt(m[1])}</span></div>`).join('');
+  $('mom').innerHTML = mons.map((m,i)=>`<div class="brow"><span class="nm">${m[0]}</span><span class="tr"><i style="width:${m[1]/mx*100}%;background:${i>=3?'repeating-linear-gradient(45deg,#4f8cff,#4f8cff 6px,#3a6fd6 6px,#3a6fd6 12px)':'#0a84ff'}"></i></span><span class="nv">${fmt(m[1])}</span></div>`).join('');
 
   // model table
   const byM = [...groupBy(L, r=>r.m)].map(([m,l])=>({m, ch:l[0].ch, ...agg(l)})).filter(o=>o.stk+o.s.reduce((a,b)=>a+b,0)+o.bk+o.pipe>0 && !(o.stk===0&&o.novF<0.5&&o.bkDue===0)).sort((a,b)=>b.novF-a.novF);
@@ -687,10 +850,10 @@ function drawTrend(ch){
   const X = i => P.l + i*(W0-P.l-P.r)/(work.length-1), Y = v => H0-P.b - v/mx*(H0-P.t-P.b);
   const bw = Math.max(2,(W0-P.l-P.r)/work.length-2);
   let g = '';
-  for(let i=0;i<=4;i++){ const v = mx/4*i; g += `<line x1="${P.l}" x2="${W0-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c2741"/><text x="${P.l-6}" y="${Y(v)+4}" fill="#5d6b8a" font-size="10" text-anchor="end">${Math.round(v)}</text>`; }
-  work.forEach((x,i)=>{ if(x.k.slice(8)==='01' || (i>0 && work[i-1].k.slice(5,7)!==x.k.slice(5,7))) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${P.t}" y2="${H0-P.b}" stroke="#2d3c5f" stroke-dasharray="3 3"/><text x="${X(i)+4}" y="${H0-8}" fill="#8c9ab8" font-size="11">${new Date(x.k).toLocaleString('en',{month:'short'})}</text>`; });
-  work.forEach((x,i)=>{ g += `<rect x="${X(i)-bw/2}" y="${Y(x.v)}" width="${bw}" height="${H0-P.b-Y(x.v)}" fill="${x.k>=CAL.today?'#2d3c5f':'#24406f'}" rx="1"/>`; });
-  g += `<path d="${work.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x.ma)).join('')}" fill="none" stroke="#4f8cff" stroke-width="2.2"/>`;
+  for(let i=0;i<=4;i++){ const v = mx/4*i; g += `<line x1="${P.l}" x2="${W0-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${P.l-6}" y="${Y(v)+4}" fill="#8e8e93" font-size="10" text-anchor="end">${Math.round(v)}</text>`; }
+  work.forEach((x,i)=>{ if(x.k.slice(8)==='01' || (i>0 && work[i-1].k.slice(5,7)!==x.k.slice(5,7))) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${P.t}" y2="${H0-P.b}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/><text x="${X(i)+4}" y="${H0-8}" fill="#aeaeb2" font-size="11">${new Date(x.k).toLocaleString('en',{month:'short'})}</text>`; });
+  work.forEach((x,i)=>{ g += `<rect x="${X(i)-bw/2}" y="${Y(x.v)}" width="${bw}" height="${H0-P.b-Y(x.v)}" fill="${x.k>=CAL.today?'rgba(255,255,255,.18)':'rgba(10,132,255,.25)'}" rx="1"/>`; });
+  g += `<path d="${work.map((x,i)=>(i?'L':'M')+X(i)+' '+Y(x.ma)).join('')}" fill="none" stroke="#0a84ff" stroke-width="2.2"/>`;
   g += `<rect id="hov" x="${P.l}" y="${P.t}" width="${W0-P.l-P.r}" height="${H0-P.t-P.b}" fill="transparent"/>`;
   svg.setAttribute('viewBox', `0 0 ${W0} ${H0}`); svg.innerHTML = g;
   svg.querySelector('#hov').onmousemove = e => { const r = svg.getBoundingClientRect(); const i = Math.max(0,Math.min(work.length-1, Math.round((e.clientX-r.left-P.l)/((W0-P.l-P.r)/(work.length-1))))); const x = work[i];
@@ -727,6 +890,7 @@ const COLDEF = [
   ['blk','Blkd', ()=>'<th>Blkd</th>', o=>`<td>${fmt(o.stk_blk)}</td>`, false],
   ['bk','Pend bkg', ()=>'<th title="All pending bookings, cancellations excluded">Pend bkg</th>', o=>`<td>${fmt(o.bk)}</td>`, true],
   ['live','Live PB', ()=>'<th title="Live pending bookings: not cancelled, BSH remark blank / This Month / Next month / Non Stock">Live PB</th>', o=>`<td><b>${fmt(o.live)}</b></td>`, true],
+  ['free','Free stock', ()=>'<th class="hl" title="Stock not blocked or damaged − live pending bookings that have no vehicle blocked yet. Minus = more live bookings than free vehicles.">Free stock<br><span style="font-weight:400;text-transform:none;letter-spacing:0">live PB</span></th>', o=>{ const f = (o.stk - o.stk_blk - o.stk_dmg) - (o.live - o.live_blk); return `<td class="hl">${f<0?`<span class="rd">${fmt(f)}</span>`:`<b>${fmt(f)}</b>`}</td>`; }, true],
   ['vna','VNA', ()=>'<th title="Vehicle not available: live bookings with Stock Count = No Stock">VNA</th>', o=>`<td>${o.vna?`<span class="am">${fmt(o.vna)}</span>`:'·'}</td>`, true],
   ['close','Exp closing', ()=>`<th class="hl" title="IDMS OP + DESP + PLAN + IND + NON-OMS − MTD sale − expected remaining sale. Expected remaining sale = 70% of live PB + 70% of (new bookings per day × ${DAYS_REM} days), but never more than the vehicles that can be sold this month (IDMS OP + DESP + PLAN − MTD sale − damaged), capped per variant. Indent and non-OMS arrive too late to sell, so closing never drops below them.">Exp closing</th>`, o=>`<td class="hl" title="${fmt(o.idms_op)} + ${fmt(o.desp)} + ${fmt(o.plan)} + ${fmt(o.ind)} + ${fmt(o.nonoms)} − ${fmt(o.inc)} MTD − ${f1(o.rem2)} remaining sale (booking demand ${f1(o.dem2)}, sellable ${fmt(o.sell2)})"><b>${fmt(o.close2)}</b></td>`, true],
   ['days','Stock in days', ()=>'<th class="hl" title="Expected closing ÷ average sale per day">Stock in days</th>', o=>`<td class="hl">${daysPill(o.days2)}</td>`, true],
@@ -742,6 +906,7 @@ const COLDEF = [
 ];
 const COLS_DEFAULT = COLDEF.filter(c=>c[4]).map(c=>c[0]);
 let COLS2 = LS.get('cols2v', COLS_DEFAULT);
+if(!LS.get('cols2free', false)){ if(!COLS2.includes('free')){ const i = COLS2.indexOf('vna'); COLS2.splice(i<0?COLS2.length:i, 0, 'free'); LS.set('cols2v', COLS2); } LS.set('cols2free', true); }
 const SALE_DAYS = CAL2.sale_days;   // selling days covered by the incentive sale (Sundays off)
 function x2(o){
   o.intakeDay = o.intake/DAYS_EL; o.pbConv = CONV*o.live; o.newConv = CONV*o.intakeDay*DAYS_REM;
@@ -809,6 +974,7 @@ function colGuide(){
     blk:   ['Stock already blocked for a customer.', 'Stock-report vehicles whose Remarks contain "block" (Blocked, Just Blocked).', 'stock_report.xlsx'],
     bk:    ['All pending bookings.', 'Every booking in the pending booking report except cancellations (Finance = CANCELLATION, or BSH Remark / ZFC Remark containing "cancel").', 'Pending_booking_report.xlsx'],
     live:  ['Live pending bookings.', 'Pending bookings that are not cancelled and whose BSH Remark is blank, "This Month", "Next month" or "Non Stock".', 'Pending_booking_report.xlsx'],
+    free:  ['Vehicles free to sell after the live bookings are covered.', 'Stock − Blkd − damaged vehicles − (Live PB − live bookings that already have a vehicle blocked). The same rule as "Free stock (live PB)" on the Stock page. A minus figure (red) means more live bookings than free vehicles.', 'stock_report.xlsx · Pending_booking_report.xlsx'],
     vna:   ['Vehicle not available.', 'Live bookings whose Stock Count is "No Stock" — no matching variant and colour free in stock.', 'Pending_booking_report.xlsx'],
     close: ['Expected stock at month end.', `IDMS op + Desp + Plan + Ind + Non-OMS − MTD sale − expected remaining sale. Expected remaining sale = 70% of Live PB + 70% of (new bookings per day × ${rem} days left); new bookings per day = bookings made this month ÷ ${el} days. The remaining sale is never more than the vehicles that can be sold this month (IDMS op + Desp + Plan − MTD sale − damaged), worked per variant and shared over its colours by stock. Indent and Non-OMS arrive too late to sell, so closing never falls below them. Hover a figure to see its working.`, 'Calculated'],
     days:  ['How many selling days the closing stock will last.', 'Exp closing ÷ Avg sale per day. Green 8–35 days, amber under 8 or 35–45, red over 45; "no sale" when nothing sold this month.', 'Calculated'],
@@ -1420,9 +1586,9 @@ function cumChart(svgId, chKey, target, daysTotal, color){
   let c = 0; days.forEach(x=>{ c += x.v; x.c = c; });
   const mx = Math.max(target, c)*1.08 || 1, X = i => P.l + (i-1)*(W0-P.l-P.r)/29, Y = v => H0-P.b - v/mx*(H0-P.t-P.b);
   let g = '';
-  for(let i=0;i<=4;i++){ const v = mx/4*i; g += `<line x1="${P.l}" x2="${W0-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c2741"/><text x="${P.l-6}" y="${Y(v)+4}" fill="#5d6b8a" font-size="10" text-anchor="end">${Math.round(v)}</text>`; }
-  [1,8,15,22,29].forEach(i=>g += `<text x="${X(i)}" y="${H0-6}" fill="#8c9ab8" font-size="11" text-anchor="middle">${i} Nov</text>`);
-  if(target){ g += `<line x1="${X(1)}" y1="${Y(target/30)}" x2="${X(30)}" y2="${Y(target)}" stroke="#8c9ab8" stroke-dasharray="5 5"/><text x="${X(30)-4}" y="${Y(target)-6}" fill="#c3cde3" font-size="11" text-anchor="end">Target ${fmt(target)}</text>`; }
+  for(let i=0;i<=4;i++){ const v = mx/4*i; g += `<line x1="${P.l}" x2="${W0-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${P.l-6}" y="${Y(v)+4}" fill="#8e8e93" font-size="10" text-anchor="end">${Math.round(v)}</text>`; }
+  [1,8,15,22,29].forEach(i=>g += `<text x="${X(i)}" y="${H0-6}" fill="#aeaeb2" font-size="11" text-anchor="middle">${i} Nov</text>`);
+  if(target){ g += `<line x1="${X(1)}" y1="${Y(target/30)}" x2="${X(30)}" y2="${Y(target)}" stroke="#aeaeb2" stroke-dasharray="5 5"/><text x="${X(30)-4}" y="${Y(target)-6}" fill="#d1d1d6" font-size="11" text-anchor="end">Target ${fmt(target)}</text>`; }
   const pts = days.filter(x=>x.i<=last);
   g += `<path d="${pts.map((x,j)=>(j?'L':'M')+X(x.i)+' '+Y(x.c)).join('')}" fill="none" stroke="${color}" stroke-width="2.6"/>`;
   const lp = pts[pts.length-1]; if(lp){ g += `<circle cx="${X(lp.i)}" cy="${Y(lp.c)}" r="4" fill="${color}"/><text x="${X(lp.i)+8}" y="${Y(lp.c)+4}" fill="${color}" font-size="12" font-weight="700">${fmt(lp.c)}</text>`;
@@ -1446,8 +1612,8 @@ function renderTargets(){
   ].map(k=>`<div class="kpi ${k[3]}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
   $('retsub').textContent = TF.ch==='Arena' ? 'Cumulative Arena incentive sale, Nov (no target set)' : 'Cumulative Nexa incentive sale, Nov · dashed = Nexa retail target pace';
   const wsT = TF.d ? 0 : A.wsT, rtT = TF.d ? 0 : A.retT;
-  cumChart('chWS','desp_daily_ch', TF.d ? 0 : tagg(TROWS.filter(r=>TF.ch==='All'||r.ch===TF.ch)).wsT, 30, '#5b8cff');
-  cumChart('chRT','inc_daily_ch', TF.d ? 0 : tagg(TROWS.filter(r=>TF.ch==='All'||r.ch===TF.ch)).retT, 30, '#2fbf71');
+  cumChart('chWS','desp_daily_ch', TF.d ? 0 : tagg(TROWS.filter(r=>TF.ch==='All'||r.ch===TF.ch)).wsT, 30, '#0a84ff');
+  cumChart('chRT','inc_daily_ch', TF.d ? 0 : tagg(TROWS.filter(r=>TF.ch==='All'||r.ch===TF.ch)).retT, 30, '#30d158');
   // model table
   const th = `<tr><th>Model</th><th class="hl">WS trg</th><th>WS (desp)</th><th>WS %</th><th>WS gap</th><th>Plan</th><th>Indent</th><th>Non-OMS</th><th class="hl">Gap incl. pipeline</th><th>WS req/day</th><th class="hl">Retail trg</th><th>Retail MTD<br><span style="font-weight:400;text-transform:none;letter-spacing:0">incentive</span></th><th>Ret %</th><th>Ret gap</th><th>Ret pace proj.</th><th>Enq trg</th><th>Bkg trg</th></tr>`;
   const cells = o => `<td class="hl">${fmt(o.wsT)}</td><td>${fmt(o.ws)}</td><td>${achPill(o.ws,o.wsT,wsPace)}</td><td>${o.wsT?fmt(o.wsGap):'·'}</td><td>${fmt(o.plan)}</td><td>${fmt(o.ind)}</td><td>${fmt(o.nonoms)}</td><td class="hl">${o.wsT?`<b class="${o.gapP>0?'rd':'up'}">${fmt(o.gapP)}</b>`:'·'}</td><td>${o.wsGap?f1(o.reqWS):'·'}</td><td class="hl">${o.retT?fmt(o.retT):'·'}</td><td>${fmt(o.ret)}</td><td>${achPill(o.retN,o.retT,rtPace)}</td><td>${o.retT?fmt(o.retGap):'·'}</td><td>${fmt(o.retProj)}</td><td>${o.enqT?fmt(o.enqT):'·'}</td><td>${o.bkgT?fmt(o.bkgT):'·'}</td>`;
@@ -1539,8 +1705,8 @@ function renderBk(){
   });
   $('tb1').innerHTML = h;
   const bars = (el, arr, color) => { const mx = Math.max(1,...arr.map(x=>x[1])); $(el).innerHTML = arr.map(([k,n])=>`<div class="brow"><span class="nm" title="${esc(k)}">${esc(k)}</span><span class="tr"><i style="width:${n/mx*100}%;background:${color}"></i></span><span class="nv">${n}</span></div>`).join(''); };
-  bars('bbR', cb(L, r=>r.rem).map(x=>[x[0],x[1]]), '#5b8cff');
-  bars('bbB', cb(L, r=>r.branch).map(x=>[x[0],x[1]]), '#2fbf71');
+  bars('bbR', cb(L, r=>r.rem).map(x=>[x[0],x[1]]), '#0a84ff');
+  bars('bbB', cb(L, r=>r.branch).map(x=>[x[0],x[1]]), '#30d158');
   const vl = L.slice().sort((a,b)=>b.age-a.age);
   $('blc').textContent = `Oldest first · showing ${Math.min(400,vl.length)} of ${vl.length.toLocaleString('en-IN')} (Excel export has all)`;
   $('tbl').innerHTML = bkHead() + vl.slice(0,400).map(bkRow).join('');
@@ -1919,6 +2085,7 @@ function renderPage(p){ ({forecast:()=>{renderP1(); renderNews();}, planning:ren
 function route(){ const p = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'forecast';
   PAGES.forEach(x=>{ $('p-'+x).classList.toggle('on', x===p); });
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on', a.dataset.p===p));
+  const na = document.querySelector('.nav a[data-p="'+p+'"]'); if($('ptitle') && na){ $('ptitle').textContent = na.querySelector('span').textContent; $('pico').innerHTML = na.querySelector('svg').outerHTML; if(innerWidth<=980) na.scrollIntoView({inline:'center',block:'nearest'}); }
   const rep = p==='stock'||p==='ibnd'; $('gbar').classList.toggle('on', rep); $('dstrip').style.display = rep?'':'none'; $('warn').style.display = rep&&MISS.length?'':'none';
   if(READY){ scrollTo(0,0); withLoader(PNAME[p], ()=>renderPage(p)); }
 }
